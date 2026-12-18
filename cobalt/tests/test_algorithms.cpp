@@ -48,36 +48,36 @@ TEST(CobaltCoreAlgorithmsTests, TestMortonEncoding) {
 
 TEST(CobaltCoreAlgorithmsTests, TestRadixSort) {
     {
-        std::array<uint32_t, 4> input = {1, 4, 3, 7};
+        std::array<uint32_t, 4> input = { 1, 4, 3, 7 };
         auto keyer = [](const uint32_t &value) {
             return value;
         };
 
         cobalt::core::radix_sort(input.begin(), input.end(), keyer);
 
-        static constexpr std::array<uint32_t, 4> kExpected = {1, 3, 4, 7};
+        static constexpr std::array<uint32_t, 4> kExpected = { 1, 3, 4, 7 };
         cobalt::test::expectArraysEqual<uint32_t>(input, kExpected);
     }
     {
-        std::vector<uint32_t> input = {16, 8, 4, 2, 1};
+        std::vector<uint32_t> input = { 16, 8, 4, 2, 1 };
         auto keyer = [](const uint32_t &value) {
             return value;
         };
 
         cobalt::core::radix_sort(input.begin(), input.end(), keyer);
 
-        static constexpr std::array<uint32_t, 5> kExpected = {1, 2, 4, 8, 16};
+        static constexpr std::array<uint32_t, 5> kExpected = { 1, 2, 4, 8, 16 };
         cobalt::test::expectArraysEqual<uint32_t>(input, kExpected);
     }
     {
-        std::array<uint32_t, 5> input = {1, 2, 3, 4, 5};
+        std::array<uint32_t, 5> input = { 1, 2, 3, 4, 5 };
         auto keyer = [](const uint32_t &value) {
             return value;
         };
 
         cobalt::core::radix_sort<1>(input.begin(), input.end(), keyer);
 
-        static constexpr std::array<uint32_t, 5> kExpected = {2, 4, 1, 3, 5};
+        static constexpr std::array<uint32_t, 5> kExpected = { 2, 4, 1, 3, 5 };
         cobalt::test::expectArraysEqual<uint32_t>(input, kExpected);
     }
 }

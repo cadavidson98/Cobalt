@@ -20,7 +20,7 @@ namespace {
 
 } // anonymous namespace
 
-PixelBuffer::PixelBuffer(rgb::Colorspace colorspace, vec2u size): _colorspace{colorspace}, _size{size} {
+PixelBuffer::PixelBuffer(rgb::Colorspace colorspace, vec2u size): _colorspace{ colorspace }, _size{ size } {
     _data = std::make_unique<rgb::Value[]>(size.x * size.y);
 }
 

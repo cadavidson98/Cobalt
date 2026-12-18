@@ -68,7 +68,7 @@ void dispatchTileWorkload(const TileDispatchSize<tileSize> &dispatchSize, TileKe
             // dispatch "threads"
             for (uint32_t threadY = 0; threadY < dispatchSize.kTileSize; ++threadY) {
                 for (uint32_t threadX = 0; threadX < dispatchSize.kTileSize; ++threadX) {
-                    kernel(threadStart + vec2u{threadX, threadY});
+                    kernel(threadStart + vec2u{ threadX, threadY });
                 }
             }
         }
@@ -100,7 +100,7 @@ struct CollisionKernel {
         };
 
         auto viewportToNDC = [viewSize](vec2f pixelPos) -> vec2f {
-            return ((pixelPos / viewSize) * vec2f{.x = 2.f, .y = -2.f} + vec2f{.x = -1.f, .y = 1.f});
+            return ((pixelPos / viewSize) * vec2f{ .x = 2.f, .y = -2.f } + vec2f{ .x = -1.f, .y = 1.f });
         };
 
         const size_t threadIdx = threadID.y * size.y + threadID.x;
@@ -125,11 +125,6 @@ struct ResolveKernel {
     std::shared_ptr<Camera> camera;
     std::shared_ptr<Texture> environmentMap;
 
-    std::shared_ptr<const color::BlackBodySpectrum[]> blackbodies;
-    std::shared_ptr<const color::PolynomialSpectrum[]> polynomials;
-
-    // std::shared_ptr<ComponentStorage> components;
-
     std::shared_ptr<const Camera::Sample[]> samples;
     std::shared_ptr<const geom::IntersectionResult[]> results;
     std::shared_ptr<color::PixelBuffer> pixelBuffer;
@@ -150,20 +145,16 @@ struct ResolveKernel {
 
         vec4f samples;
         // todo: this eventually won't be 'trivial' to evaluate here, because we will have rendering equations!
+        // this actually needs a MAJOR rehaul: for obvious reasons. Fine to delete for now
         if (result) {
 
             // Typed Index resolve here
-            switch(result.spectrum.type) {
-            case color::SpectrumType::kBlackbody:
-                samples = blackbodies[result.spectrum.index][wavelengths];
-                break;
-            case color::SpectrumType::kPolynomial:
-                samples = polynomials[result.spectrum.index][wavelengths];
-                break;
-            case color::SpectrumType::kSampled:
-                samples = sampled[result.spectrum.index][wavelengths];
-                break;
-            }
+            samples = vec4f{
+                .x = 1.f,
+                .y = 0.f,
+                .z = 0.f,
+                .w = 0.f,
+            };
 
         } else if (environmentMap) {
             // TODO: should env be implicit by nature of the bvh collision test and scene structure?
@@ -174,13 +165,15 @@ struct ResolveKernel {
 
             // TODO: This seems like a lot of work...
             auto viewportToNDC = [viewSize](vec2f pixelPos) -> vec2f {
-                return ((pixelPos / viewSize) * vec2f{.x = 2.f, .y = -2.f} + vec2f{.x = -1.f, .y = 1.f});
+                return ((pixelPos / viewSize) * vec2f{ .x = 2.f, .y = -2.f } + vec2f{ .x = -1.f, .y = 1.f });
             };
 
-            const geom::Ray ray = camera->createRay(viewportToNDC({
-                .x = float(threadID.x),
-                .y = float(threadID.y),
-            }));
+            const geom::Ray ray = camera->createRay(viewportToNDC(
+                {
+                    .x = float(threadID.x),
+                    .y = float(threadID.y),
+                }
+            ));
 
             float theta = std::atan2(-ray.dir[2], ray.dir[0]);
             theta = (theta < 0.f) ? theta + kPI : theta;
@@ -224,14 +217,13 @@ struct ResolveKernel {
 bool render(std::shared_ptr<const Scene> scene, std::shared_ptr<color::PixelBuffer> pixelBuffer) {
     std::shared_ptr<render::Camera> camera = scene->camera();
     std::shared_ptr<geom::SceneStorage> sceneStorage = scene->storage();
-    std::shared_ptr<ComponentStorage> componentStorage = scene->componentStorage();
 
     if (!camera) {
         CoLogError("Missing Camera");
         return false;
     }
 
-    if (!sceneStorage || !componentStorage) {
+    if (!sceneStorage) {
         CoLogError("Missing Scene Storage");
         return false;
     }
@@ -240,9 +232,9 @@ bool render(std::shared_ptr<const Scene> scene, std::shared_ptr<color::PixelBuff
 
     const TileDispatchSize<kTileSize> dispatchSize = {
         .tilesPerGrid = {
-                         .x = utils::divUp(viewSize.x, uint32_t(kTileSize)),
-                         .y = utils::divUp(viewSize.y, uint32_t(kTileSize)),
-                         },
+            .x = utils::divUp(viewSize.x, uint32_t(kTileSize)),
+            .y = utils::divUp(viewSize.y, uint32_t(kTileSize)),
+        },
     };
 
     const size_t pixelCount = viewSize.x * viewSize.y;
@@ -259,7 +251,6 @@ bool render(std::shared_ptr<const Scene> scene, std::shared_ptr<color::PixelBuff
 
     // TODO: structure of array here; looks like I can "coarsen these reorders"
     sceneStorage->reorder(mortonEncodedPrimitives);
-    componentStorage->reorder(mortonEncodedPrimitives);
 
     static constexpr size_t kSamplesPerPixel = 128;
 
@@ -280,7 +271,6 @@ bool render(std::shared_ptr<const Scene> scene, std::shared_ptr<color::PixelBuff
         .xyzToRGB = xyzToRGB,
         .camera = camera,
         .environmentMap = scene->environmentMap(),
-        .components = componentStorage,
         .samples = samples,
         .results = results,
         .pixelBuffer = pixelBuffer,

@@ -15,6 +15,29 @@
 
 namespace cobalt::geom {
 
+namespace {
+
+AxisAlignedBoundingBox computeTriangleBounds(const simd::vec3f &A, const simd::vec3f &B, const simd::vec3f &C) {
+    return AxisAlignedBoundingBox{
+        .min = simd::min(simd::min(A, B), C),
+        .max = simd::max(simd::max(A, B), C),
+    };
+}
+
+AxisAlignedBoundingBox computePatchBounds(
+    const simd::vec3f &A,
+    const simd::vec3f &B,
+    const simd::vec3f &C,
+    const simd::vec3f &D
+) {
+    return AxisAlignedBoundingBox{
+        .min = simd::min(simd::min(A, B), simd::min(C, D)),
+        .max = simd::max(simd::max(A, B), simd::max(C, D)),
+    };
+}
+
+} // anonymous namespace
+
 class MeshStorage {
 public:
     struct Extents {
@@ -26,15 +49,8 @@ public:
         static constexpr float kMinFloat = std::numeric_limits<float>::lowest();
         static constexpr float kMaxFloat = std::numeric_limits<float>::max();
         _bounds = AxisAlignedBoundingBox{
-            .min = {kMaxFloat, kMaxFloat, kMaxFloat},
-            .max = {kMinFloat, kMinFloat, kMinFloat},
-        };
-
-        auto computeTriangleBounds = [](const simd::vec3f &A, const simd::vec3f &B, const simd::vec3f &C) {
-            return AxisAlignedBoundingBox{
-                .min = simd::min(simd::min(A, B), C),
-                .max = simd::max(simd::max(A, B), C),
-            };
+            .min = { kMaxFloat, kMaxFloat, kMaxFloat },
+            .max = { kMinFloat, kMinFloat, kMinFloat },
         };
 
         for (size_t triangleIdx = 0; triangleIdx < _positionsBuffer.triangleCount; ++triangleIdx) {
@@ -47,16 +63,6 @@ public:
             );
             _bounds = AxisAlignedBoundingBox::Union(_bounds, bounds);
         }
-
-        auto computePatchBounds = [](const simd::vec3f &A,
-                                     const simd::vec3f &B,
-                                     const simd::vec3f &C,
-                                     const simd::vec3f &D) -> AxisAlignedBoundingBox {
-            return AxisAlignedBoundingBox{
-                .min = simd::min(simd::min(A, B), simd::min(C, D)),
-                .max = simd::max(simd::max(A, B), simd::max(C, D)),
-            };
-        };
 
         for (size_t patchIdx = 0; patchIdx < _positionsBuffer.patchCount; ++patchIdx) {
             const vec4u &patch = _positionsBuffer.patchIndices[patchIdx];
@@ -88,13 +94,6 @@ public:
             return core::mortonEncode(values[0], values[1], values[2]);
         };
 
-        auto computeTriangleBounds = [](const simd::vec3f &A, const simd::vec3f &B, const simd::vec3f &C) {
-            return AxisAlignedBoundingBox{
-                .min = simd::min(simd::min(A, B), C),
-                .max = simd::max(simd::max(A, B), C),
-            };
-        };
-
         for (size_t triangleIdx = 0; triangleIdx < _positionsBuffer.triangleCount; ++triangleIdx) {
             const vec3u &triangle = _positionsBuffer.triangleIndices[triangleIdx];
 
@@ -107,25 +106,14 @@ public:
             primitives.push_back(
                 MortonPrimitive{
                     .mortonCode = computeMortonCode(boundingBox),
-                    .primitive =
-                        Primitive{
-                                  .type = PrimitiveType::kTriangle,
-                                  .index = uint32_t(triangleIdx),
-                                  },
+                    .primitive = {
+                        .type = PrimitiveType::kTriangle,
+                        .index = uint32_t(triangleIdx),
+                    },
                     .boundingBox = boundingBox,
             }
             );
         }
-
-        auto computePatchBounds = [](const simd::vec3f &A,
-                                     const simd::vec3f &B,
-                                     const simd::vec3f &C,
-                                     const simd::vec3f &D) -> AxisAlignedBoundingBox {
-            return AxisAlignedBoundingBox{
-                .min = simd::min(simd::min(A, B), simd::min(C, D)),
-                .max = simd::max(simd::max(A, B), simd::max(C, D)),
-            };
-        };
 
         for (size_t patchIdx = 0; patchIdx < _positionsBuffer.patchCount; ++patchIdx) {
             const vec4u &patch = _positionsBuffer.patchIndices[patchIdx];
@@ -140,11 +128,10 @@ public:
             primitives.push_back(
                 MortonPrimitive{
                     .mortonCode = computeMortonCode(boundingBox),
-                    .primitive =
-                        Primitive{
-                                  .type = PrimitiveType::kPatch,
-                                  .index = uint32_t(patchIdx),
-                                  },
+                    .primitive = {
+                        .type = PrimitiveType::kPatch,
+                        .index = uint32_t(patchIdx),
+                    },
                     .boundingBox = boundingBox,
             }
             );
@@ -158,7 +145,7 @@ public:
         uint32_t patchIdx = 0;
 
         auto copyArray = []<typename T>(T *vals, size_t count) -> std::vector<T> {
-            std::span<const T> source = {vals, count};
+            std::span<const T> source = { vals, count };
             return std::vector<T>(source.begin(), source.end());
         };
 

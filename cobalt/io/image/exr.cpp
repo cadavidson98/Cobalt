@@ -38,12 +38,14 @@ bool read(const std::filesystem::path filePath, FileReaderDelegate &delegate) {
         std::unique_ptr<float[]> rowFloats = std::make_unique<float[]>(scanlineElementCount);
         std::unique_ptr<Imf::Rgba[]> rowPixels = std::make_unique<Imf::Rgba[]>(width);
 
-        const bool readMetadata = delegate.readMetadata({
-            .size = textureSize,
-            .channelCount = kChannelCount,
-            .channels = ChannelFlags(Channel::kRed) | ChannelFlags(Channel::kGreen) | ChannelFlags(Channel::kBlue),
-            .colorspace = {},
-        });
+        const bool readMetadata = delegate.readMetadata(
+            {
+                .size = textureSize,
+                .channelCount = kChannelCount,
+                .channels = ChannelFlags(Channel::kRed) | ChannelFlags(Channel::kGreen) | ChannelFlags(Channel::kBlue),
+                .colorspace = {},
+            }
+        );
 
         if (!readMetadata) {
             return false;

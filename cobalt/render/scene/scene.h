@@ -16,7 +16,6 @@ public:
         std::shared_ptr<Camera> camera;
         std::shared_ptr<Texture> environmentMap;
         std::shared_ptr<geom::SceneStorage> geometry;
-        std::shared_ptr<ComponentStorage> components;
     };
 
     static std::shared_ptr<Scene> create(const CreateInfo &createInfo);
@@ -27,8 +26,6 @@ public:
 
     std::shared_ptr<geom::SceneStorage> storage() const;
 
-    std::shared_ptr<ComponentStorage> componentStorage() const;
-
 private:
     Scene(const CreateInfo &createInfo);
     Scene() = delete;
@@ -36,7 +33,6 @@ private:
     std::shared_ptr<Camera> _camera;
     std::shared_ptr<Texture> _environmentMap;
     std::shared_ptr<geom::SceneStorage> _geometry;
-    std::shared_ptr<ComponentStorage> _components;
 };
 
 } // namespace cobalt::render

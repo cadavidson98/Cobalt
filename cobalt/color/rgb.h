@@ -173,12 +173,11 @@ constexpr mat3f rgbToXYZTransform() {
     constexpr Result inversePrimaries = invert(primaries);
     static_assert(inversePrimaries.valid);
 
-    constexpr vec3f adjustedWhitepoint = inversePrimaries.inverse *
-                                         vec3f{
-                                             .x = colorspace_traits<colorspace>::kWhitePoint.x,
-                                             .y = colorspace_traits<colorspace>::kWhitePoint.y,
-                                             .z = colorspace_traits<colorspace>::kWhitePoint.z,
-                                         };
+    constexpr vec3f adjustedWhitepoint = inversePrimaries.inverse * vec3f{
+        .x = colorspace_traits<colorspace>::kWhitePoint.x,
+        .y = colorspace_traits<colorspace>::kWhitePoint.y,
+        .z = colorspace_traits<colorspace>::kWhitePoint.z,
+    };
 
     constexpr mat3f rgbToXYZ = primaries * mat3f(adjustedWhitepoint);
     return rgbToXYZ;

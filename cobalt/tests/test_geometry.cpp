@@ -78,10 +78,12 @@ std::shared_ptr<SceneStorage> makeScene(size_t gridSizeX, size_t gridSizeY) {
 
     for (uint32_t y = 0; y < gridSizeY; ++y) {
         for (uint32_t x = 0; x < gridSizeX; ++x) {
-            [[maybe_unused]] geom::Primitive sphereIdx = scene->addSphere({
-                .center = cobalt::simd::vec3f(float(x), float(y), 0.f),
-                .radius = .5f,
-            });
+            [[maybe_unused]] geom::Primitive sphereIdx = scene->addSphere(
+                {
+                    .center = cobalt::simd::vec3f(float(x), float(y), 0.f),
+                    .radius = .5f,
+                }
+            );
         }
     }
 
@@ -253,13 +255,13 @@ TEST_F(CobaltGeometryTest, TestSphereIntersect) {
 TEST_F(CobaltGeometryTest, TestTriangleIntersect) {
     {
         static const cobalt::geom::Triangle triangle{
-            .position1 = cobalt::simd::vec3f{ 0.f, 1.f, 1.f},
-            .position2 = cobalt::simd::vec3f{ 1.f, 0.f, 1.f},
-            .position3 = cobalt::simd::vec3f{-1.f, 0.f, 1.f},
+            .position1 = cobalt::simd::vec3f{  0.f, 1.f, 1.f },
+            .position2 = cobalt::simd::vec3f{  1.f, 0.f, 1.f },
+            .position3 = cobalt::simd::vec3f{ -1.f, 0.f, 1.f },
         };
 
         static const cobalt::geom::Ray ray =
-            cobalt::geom::Ray(cobalt::simd::vec3f{0.f, .5f, 0.f}, cobalt::simd::vec3f{0.f, 0.f, 1.f}, 10.f);
+            cobalt::geom::Ray(cobalt::simd::vec3f{ 0.f, .5f, 0.f }, cobalt::simd::vec3f{ 0.f, 0.f, 1.f }, 10.f);
 
         float hitTime;
         cobalt::vec2f hitCoordinates;
@@ -339,9 +341,11 @@ TEST_F(CobaltGeometryTest, TestMesh) {
     }
 
     // valid
-    std::shared_ptr<cobalt::geom::Mesh> mesh = cobalt::geom::Mesh::create({
-        .positions = cobalt::geom::test::makeCubeMesh(2),
-    });
+    std::shared_ptr<cobalt::geom::Mesh> mesh = cobalt::geom::Mesh::create(
+        {
+            .positions = cobalt::geom::test::makeCubeMesh(2),
+        }
+    );
 
     ASSERT_TRUE(mesh != nullptr);
     {

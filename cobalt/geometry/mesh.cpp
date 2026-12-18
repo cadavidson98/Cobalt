@@ -64,7 +64,7 @@ std::shared_ptr<Mesh> Mesh::create(const Mesh::CreateInfo &createInfo) {
     const AxisAlignedBoundingBox triangleBounds = std::accumulate(
         triangles.begin(),
         triangles.end(),
-        AxisAlignedBoundingBox{.min = simd::vec3f(kMaxFloat), .max = simd::vec3f(kMinFloat)},
+        AxisAlignedBoundingBox{ .min = simd::vec3f(kMaxFloat), .max = simd::vec3f(kMinFloat) },
         [positions = positions.vertices](const AxisAlignedBoundingBox &bounds, const vec3u triangle) {
             return AxisAlignedBoundingBox{
                 .min = simd::min(
@@ -87,7 +87,7 @@ std::shared_ptr<Mesh> Mesh::create(const Mesh::CreateInfo &createInfo) {
     const AxisAlignedBoundingBox patchBounds = std::accumulate(
         patches.begin(),
         patches.end(),
-        AxisAlignedBoundingBox{.min = simd::vec3f(kMaxFloat), .max = simd::vec3f(kMinFloat)},
+        AxisAlignedBoundingBox{ .min = simd::vec3f(kMaxFloat), .max = simd::vec3f(kMinFloat) },
         [positions = positions.vertices](const AxisAlignedBoundingBox &bounds, const vec4u patch) {
             return AxisAlignedBoundingBox{
                 .min = simd::min(
@@ -136,7 +136,7 @@ Mesh::Mesh(
     std::span<const MortonPrimitive> meshPrimitives,
     AxisAlignedBoundingBox bounds
 )
-    : _accelerator(meshStorage, meshPrimitives), _bounds{bounds} {
+    : _accelerator(meshStorage, meshPrimitives), _bounds{ bounds } {
 }
 
 AxisAlignedBoundingBox Mesh::bounds() const {

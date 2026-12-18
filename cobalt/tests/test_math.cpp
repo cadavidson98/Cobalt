@@ -176,7 +176,7 @@ TEST(CobaltCoreMathTests, TestVec3f) {
         // normalize
         const vec3f xNormalized = normalize(x);
         const vec3f yNormalized = normalize(y);
-        const vec3f zNormalized = normalize(vec3f{3.f, 3.f, 3.f});
+        const vec3f zNormalized = normalize(vec3f{ 3.f, 3.f, 3.f });
 
         EXPECT_EQ(xNormalized, x);
         EXPECT_EQ(yNormalized, y);
@@ -327,15 +327,15 @@ TEST(CobaltCoreMathTests, TestSimdVec4f) {
 
 TEST(CobaltCoreMathTests, TestSimdMat3f) {
     static const simd::mat3f I(1.f);
-    static const simd::mat3f A({0.f, 1.f, 0.f}, {1.f, 0.f, 0.f}, {0.f, 0.f, 1.f});
-    static const simd::mat3f B({1.f, 0.f, 0.f}, {0.f, 0.f, 1.f}, {0.f, 1.f, 0.f});
+    static const simd::mat3f A({ 0.f, 1.f, 0.f }, { 1.f, 0.f, 0.f }, { 0.f, 0.f, 1.f });
+    static const simd::mat3f B({ 1.f, 0.f, 0.f }, { 0.f, 0.f, 1.f }, { 0.f, 1.f, 0.f });
 
     {
         const simd::mat3f C = A * B;
         const simd::mat3f D = B * A;
 
-        static const simd::mat3f expectedC({0.f, 1.f, 0.f}, {0.f, 0.f, 1.f}, {1.f, 0.f, 0.f});
-        static const simd::mat3f expectedD({0.f, 0.f, 1.f}, {1.f, 0.f, 0.f}, {0.f, 1.f, 0.f});
+        static const simd::mat3f expectedC({ 0.f, 1.f, 0.f }, { 0.f, 0.f, 1.f }, { 1.f, 0.f, 0.f });
+        static const simd::mat3f expectedD({ 0.f, 0.f, 1.f }, { 1.f, 0.f, 0.f }, { 0.f, 1.f, 0.f });
 
         EXPECT_EQ(C, expectedC);
         EXPECT_EQ(D, expectedD);
@@ -345,8 +345,8 @@ TEST(CobaltCoreMathTests, TestSimdMat3f) {
         const simd::mat3f Sum = A + B;
         const simd::mat3f Diff = A - B;
 
-        static const simd::mat3f expectedSum({1.f, 1.f, 0.f}, {1.f, 0.f, 1.f}, {0.f, 1.f, 1.f});
-        static const simd::mat3f expectedDiff({-1.f, 1.f, 0.f}, {1.f, 0.f, -1.f}, {0.f, -1.f, 1.f});
+        static const simd::mat3f expectedSum({ 1.f, 1.f, 0.f }, { 1.f, 0.f, 1.f }, { 0.f, 1.f, 1.f });
+        static const simd::mat3f expectedDiff({ -1.f, 1.f, 0.f }, { 1.f, 0.f, -1.f }, { 0.f, -1.f, 1.f });
 
         EXPECT_EQ(Sum, expectedSum);
         EXPECT_EQ(Diff, expectedDiff);
@@ -370,17 +370,19 @@ TEST(CobaltCoreMathTests, TestSimdMat3f) {
 
 TEST(CobaltCoreMathTests, TestSimdMat4f) {
     static const simd::mat4f I(1.f);
-    static const simd::mat4f A({0.f, 1.f, 0.f, 0.f}, {1.f, 0.f, 0.f, 0.f}, {0.f, 0.f, 1.f, 0.f}, {0.f, 0.f, 0.f, 1.f});
-    static const simd::mat4f B({2.f, 0.f, 0.f, 0.f}, {0.f, 3.f, 0.f, 0.f}, {0.f, 0.f, 4.f, 0.f}, {0.f, 0.f, 0.f, 1.f});
+    static const simd::mat4f
+        A({ 0.f, 1.f, 0.f, 0.f }, { 1.f, 0.f, 0.f, 0.f }, { 0.f, 0.f, 1.f, 0.f }, { 0.f, 0.f, 0.f, 1.f });
+    static const simd::mat4f
+        B({ 2.f, 0.f, 0.f, 0.f }, { 0.f, 3.f, 0.f, 0.f }, { 0.f, 0.f, 4.f, 0.f }, { 0.f, 0.f, 0.f, 1.f });
 
     {
         const simd::mat4f C = A * B;
         const simd::mat4f D = B * A;
 
         static const simd::mat4f
-            expectedC({0.f, 2.f, 0.f, 0.f}, {3.f, 0.f, 0.f, 0.f}, {0.f, 0.f, 4.f, 0.f}, {0.f, 0.f, 0.f, 1.f});
+            expectedC({ 0.f, 2.f, 0.f, 0.f }, { 3.f, 0.f, 0.f, 0.f }, { 0.f, 0.f, 4.f, 0.f }, { 0.f, 0.f, 0.f, 1.f });
         static const simd::mat4f
-            expectedD({0.f, 3.f, 0.f, 0.f}, {2.f, 0.f, 0.f, 0.f}, {0.f, 0.f, 4.f, 0.f}, {0.f, 0.f, 0.f, 1.f});
+            expectedD({ 0.f, 3.f, 0.f, 0.f }, { 2.f, 0.f, 0.f, 0.f }, { 0.f, 0.f, 4.f, 0.f }, { 0.f, 0.f, 0.f, 1.f });
 
         EXPECT_EQ(C, expectedC);
         EXPECT_EQ(D, expectedD);
@@ -391,9 +393,13 @@ TEST(CobaltCoreMathTests, TestSimdMat4f) {
         const simd::mat4f Diff = A - B;
 
         static const simd::mat4f
-            expectedSum({2.f, 1.f, 0.f, 0.f}, {1.f, 3.f, 0.f, 0.f}, {0.f, 0.f, 5.f, 0.f}, {0.f, 0.f, 0.f, 2.f});
-        static const simd::mat4f
-            expectedDiff({-2.f, 1.f, 0.f, 0.f}, {1.f, -3.f, 0.f, 0.f}, {0.f, 0.f, -3.f, 0.f}, {0.f, 0.f, 0.f, 0.f});
+            expectedSum({ 2.f, 1.f, 0.f, 0.f }, { 1.f, 3.f, 0.f, 0.f }, { 0.f, 0.f, 5.f, 0.f }, { 0.f, 0.f, 0.f, 2.f });
+        static const simd::mat4f expectedDiff(
+            { -2.f, 1.f, 0.f, 0.f },
+            { 1.f, -3.f, 0.f, 0.f },
+            { 0.f, 0.f, -3.f, 0.f },
+            { 0.f, 0.f, 0.f, 0.f }
+        );
 
         EXPECT_EQ(Sum, expectedSum);
         EXPECT_EQ(Diff, expectedDiff);
@@ -425,9 +431,9 @@ TEST(CobaltCoreMathTests, TestInverse) {
         expectNear(kResult.inverse, kIdentity);
     }
     {
-        static constexpr mat3f kTranslation({1.f, 0.f, 0.f}, {0.f, 1.f, 0.f}, {7.f, 8.f, 1.f});
+        static constexpr mat3f kTranslation({ 1.f, 0.f, 0.f }, { 0.f, 1.f, 0.f }, { 7.f, 8.f, 1.f });
 
-        static constexpr mat3f kInverseTranslation({1.f, 0.f, 0.f}, {0.f, 1.f, 0.f}, {-7.f, -8.f, 1.f});
+        static constexpr mat3f kInverseTranslation({ 1.f, 0.f, 0.f }, { 0.f, 1.f, 0.f }, { -7.f, -8.f, 1.f });
 
         static constexpr Result kResult = invert(kTranslation);
 
@@ -457,15 +463,15 @@ TEST(CobaltCoreMathTests, TestInverse) {
     }
     {
         static constexpr mat3f kTransform{
-            {2.f, 0.f, 0.f},
-            {0.f, 3.f, 0.f},
-            {4.f, 9.f, 1.f},
+            { 2.f, 0.f, 0.f },
+            { 0.f, 3.f, 0.f },
+            { 4.f, 9.f, 1.f },
         };
 
         static constexpr mat3f kInverseTransform{
-            { .5f,       0.f, 0.f},
-            { 0.f, 1.f / 3.f, 0.f},
-            {-2.f,      -3.f, 1.f},
+            {  .5f,       0.f, 0.f },
+            {  0.f, 1.f / 3.f, 0.f },
+            { -2.f,      -3.f, 1.f },
         };
 
         static constexpr Result kResult = invert(kTransform);
@@ -475,9 +481,9 @@ TEST(CobaltCoreMathTests, TestInverse) {
     }
     {
         static constexpr mat3f kSingular(
-            vec3f{.x = 0.f, .y = 0.f, .z = 0.f},
-            vec3f{.x = 0.f, .y = 6.f, .z = 7.f},
-            vec3f{.x = 0.f, .y = 7.f, .z = .6f}
+            vec3f{ .x = 0.f, .y = 0.f, .z = 0.f },
+            vec3f{ .x = 0.f, .y = 6.f, .z = 7.f },
+            vec3f{ .x = 0.f, .y = 7.f, .z = .6f }
         );
 
         static constexpr Result kResult = invert(kSingular);
@@ -486,15 +492,15 @@ TEST(CobaltCoreMathTests, TestInverse) {
     }
     {
         static constexpr mat3f kRGBToXYZ = {
-            { 0.4123908, 0.21263901, 0.01933082},
-            {0.35758434, 0.71516868, 0.11919478},
-            {0.18048079, 0.07219232, 0.95053215},
+            {  0.4123908, 0.21263901, 0.01933082 },
+            { 0.35758434, 0.71516868, 0.11919478 },
+            { 0.18048079, 0.07219232, 0.95053215 },
         };
 
         static constexpr mat3f kXYZToRGB = {
-            { 3.24096994, -0.96924364,  0.05563008},
-            {-1.53738318,  +1.8759675, -0.20397696},
-            {-0.49861076, +0.04155506, +1.05697151},
+            {  3.24096994, -0.96924364,  0.05563008 },
+            { -1.53738318,  +1.8759675, -0.20397696 },
+            { -0.49861076, +0.04155506, +1.05697151 },
         };
 
         static constexpr Result kResultRGBToXYZ = invert(kRGBToXYZ);

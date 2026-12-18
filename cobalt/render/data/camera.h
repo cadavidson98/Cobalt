@@ -13,8 +13,8 @@ public:
     struct CreateInfo {
         float hFov = cobalt::utils::toRadians(35.f);
         float vFov = cobalt::utils::toRadians(35.f);
-        vec2f filmSize = {2.f, 2.f};
-        mat4f cameraToWorld = cobalt::utils::translationMatrix({0.f, 0.f, -5.f});
+        vec2f filmSize = { 2.f, 2.f };
+        mat4f cameraToWorld = cobalt::utils::translationMatrix({ 0.f, 0.f, -5.f });
     };
 
     struct Sample {

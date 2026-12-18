@@ -93,7 +93,7 @@ std::optional<Arguments> parseArguments(std::span<char *> args) {
 
 class ImageFileWriter final : public io::image::FileWriterDelegate {
 public:
-    ImageFileWriter(std::shared_ptr<color::PixelBuffer> pixelBuffer): _pixelBuffer{pixelBuffer} {
+    ImageFileWriter(std::shared_ptr<color::PixelBuffer> pixelBuffer): _pixelBuffer{ pixelBuffer } {
     }
 
     ~ImageFileWriter() = default;
@@ -157,10 +157,12 @@ bool renderCommand(std::span<char *> args) {
 
     const uint64_t loadStart = core::time();
 
-    std::shared_ptr<render::Scene> scene = render::SceneBuilder::buildScene({
-        .fileName = settings->inputFile,
-        .format = render::SceneBuilder::SceneFormat::kMitsuba,
-    });
+    std::shared_ptr<render::Scene> scene = render::SceneBuilder::buildScene(
+        {
+            .fileName = settings->inputFile,
+            .format = render::SceneBuilder::SceneFormat::kMitsuba,
+        }
+    );
 
     if (!scene) {
         std::cout << "Failed to load scene" << std::endl;

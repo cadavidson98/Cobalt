@@ -11,17 +11,17 @@ namespace cobalt {
 template<typename T>
 class DynamicArray final {
 public:
-    DynamicArray(size_t capacity = 0ul): _size{capacity} {
+    DynamicArray(size_t capacity = 0ul): _size{ capacity } {
         if (_size > 0) {
             _array = new Storage[_size];
         }
     }
 
-    DynamicArray(std::nullptr_t): _size{0} {
+    DynamicArray(std::nullptr_t): _size{ 0 } {
         _array = nullptr;
     }
 
-    DynamicArray(DynamicArray &&other): _size{other._size}, _array{other._array} {
+    DynamicArray(DynamicArray &&other): _size{ other._size }, _array{ other._array } {
         other._size = 0;
         other._array = nullptr;
     }

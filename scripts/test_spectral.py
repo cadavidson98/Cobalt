@@ -11,6 +11,7 @@ def blackbodySpectra(temp, l):
     k_b = 1.3806488e-23
     numerator = 2.0 * h * c * c
     denominator = np.pow(l, 5) * (np.exp((h * c) / (k_b * l * temp)) - 1.0) 
+    print(f"plancs law: {numerator} / {denominator}")
     return numerator / denominator
 
 def spectraToRGB(x, y, z, s):
@@ -100,6 +101,12 @@ if __name__ == '__main__':
     #parser.add_argument('--spectrum', help='CSV file of color spectra data')
     #args = parser.parse_args()
     #plotCIE(args.filename, args.spectrum)
+    print(f"ref: {colour.colorimetry.planck_law(360 * 1e-9, 2700)}")
+    print(f"max wavelength: {2.8977721e-3 / 2700}")
+    normalization = blackbodySpectra(2700, 2.8977721e-3 / 2700)
+    print(f"normalization: {normalization}")
+    print(f"low: {blackbodySpectra(2700, 360 * 1e-9) / normalization}")
+    print(f"high: {blackbodySpectra(2700, 830 * 1e-9) / normalization}")
 
     print("===== Reference =====")
     illuminant = np.array([0.3127, 0.3290])

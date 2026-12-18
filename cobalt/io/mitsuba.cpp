@@ -65,7 +65,7 @@ struct Schema {
     // spectrum
     const xml2::xmlString spectrumName = "spectrum";
     const xml2::xmlString rgbName = "rgb";
-    const xml2::xmlString blackBodyName = "blackbody";    
+    const xml2::xmlString blackBodyName = "blackbody";
 
     const xml2::xmlString textureName = "texture";
 
@@ -101,7 +101,7 @@ std::optional<Spectrum> loadSpectrum(const xml2::xpath::Node &spectrumNode, cons
             return std::nullopt;
         }
 
-        return RGB {
+        return RGB{
             .r = rgb[0],
             .g = rgb[1],
             .b = rgb[2],
@@ -117,7 +117,7 @@ std::optional<Spectrum> loadSpectrum(const xml2::xpath::Node &spectrumNode, cons
             return std::nullopt;
         }
 
-        return BlackBody {
+        return BlackBody{
             .minWavelength = *minWavelength,
             .maxWavelength = *maxWavelength,
             .temperature = *temperature,
@@ -142,7 +142,10 @@ std::optional<mat4f> loadTransform(const xml2::xpath::Node &transformNode, const
         if (transformType == schema.translateExpression) {
             const std::vector<float> translationValues = core::split<float>(value, ' ');
             if (translationValues.size() != 3) {
-                CoLogError("Mismatch: expected \"3\" elements in \"translation\", only found \"%zu\"", translationValues.size());
+                CoLogError(
+                    "Mismatch: expected \"3\" elements in \"translation\", only found \"%zu\"",
+                    translationValues.size()
+                );
                 return std::nullopt;
             }
 
@@ -192,19 +195,19 @@ std::optional<mat4f> loadTransform(const xml2::xpath::Node &transformNode, const
             if (matrixValues.size() == 16) {
                 // 4x4
                 const mat4f matrix{
-                    vec4f{matrixValues[0], matrixValues[4],  matrixValues[8], matrixValues[12]},
-                    vec4f{matrixValues[1], matrixValues[5],  matrixValues[9], matrixValues[13]},
-                    vec4f{matrixValues[2], matrixValues[6], matrixValues[10], matrixValues[14]},
-                    vec4f{matrixValues[3], matrixValues[7], matrixValues[11], matrixValues[15]},
+                    vec4f{ matrixValues[0], matrixValues[4],  matrixValues[8], matrixValues[12] },
+                    vec4f{ matrixValues[1], matrixValues[5],  matrixValues[9], matrixValues[13] },
+                    vec4f{ matrixValues[2], matrixValues[6], matrixValues[10], matrixValues[14] },
+                    vec4f{ matrixValues[3], matrixValues[7], matrixValues[11], matrixValues[15] },
                 };
                 transform = matrix * transform;
             } else if (matrixValues.size() == 9) {
                 // 3x3
                 const mat4f matrix{
-                    vec4f{matrixValues[0], matrixValues[3], matrixValues[6], 0.f},
-                    vec4f{matrixValues[1], matrixValues[4], matrixValues[7], 0.f},
-                    vec4f{matrixValues[2], matrixValues[5], matrixValues[8], 0.f},
-                    vec4f{            0.f,             0.f,             0.f, 1.f},
+                    vec4f{ matrixValues[0], matrixValues[3], matrixValues[6], 0.f },
+                    vec4f{ matrixValues[1], matrixValues[4], matrixValues[7], 0.f },
+                    vec4f{ matrixValues[2], matrixValues[5], matrixValues[8], 0.f },
+                    vec4f{             0.f,             0.f,             0.f, 1.f },
                 };
                 transform = matrix * transform;
             } else {
@@ -233,7 +236,7 @@ std::optional<Spectrum> loadBSDF(const xml2::xpath::Node &bsdfNode, const Schema
             return std::nullopt;
         }
 
-        return RGB {
+        return RGB{
             .r = rgb[0],
             .g = rgb[1],
             .b = rgb[2],
@@ -276,9 +279,9 @@ std::optional<Emitter> loadEmitter(const xml2::xpath::Node &emitterNode, const S
             return std::nullopt;
         }
 
-        return Emitter {
+        return Emitter{
             .radiance = *spectrum,
-        }; 
+        };
     }
 
     CoLogError("Unsupported");
@@ -297,7 +300,7 @@ std::optional<Camera> loadCamera(const xml2::xpath::Node &cameraNode, const Sche
         return std::nullopt;
     }
 
-    std::unique_ptr<float> fov = cameraNode.eval<float>(schema.fovName); 
+    std::unique_ptr<float> fov = cameraNode.eval<float>(schema.fovName);
     if (!fov) {
         CoLogError("Missing Field of View for camera");
         return std::nullopt;
@@ -311,7 +314,7 @@ std::optional<Camera> loadCamera(const xml2::xpath::Node &cameraNode, const Sche
 }
 
 std::optional<Sphere> loadSphere(const xml2::xpath::Node &sphereNode, const Schema &schema) {
-    static constexpr vec3f kDefaultCenter = {0.f, 0.f, 0.f};
+    static constexpr vec3f kDefaultCenter = { 0.f, 0.f, 0.f };
     static constexpr float kDefaultRadius = 1.f;
 
     std::unique_ptr<float> radius = sphereNode.eval<float>(schema.radiusName);
@@ -367,7 +370,7 @@ std::optional<Shape<ShapeType>> loadTypedShape(
     LoadShapeFunctor functor
 ) {
     mat4f shapeToWorld(1.f);
-    Spectrum spectrum;
+    std::variant<ReferenceID, BSDF, Emitter> surface;
 
     std::unique_ptr<xml2::xpath::Node> transformNode = shapeNode.eval<xml2::xpath::Node>(schema.transformExpression);
 
@@ -388,17 +391,19 @@ std::optional<Shape<ShapeType>> loadTypedShape(
             return std::nullopt;
         }
 
-        spectrum = *shapeSpectrum;
+        surface = BSDF{
+            .spectrum = *shapeSpectrum,
+        };
     }
 
     std::unique_ptr<xml2::xpath::Node> emitterNode = shapeNode.eval<xml2::xpath::Node>(schema.emitterType);
     if (emitterNode) {
-        std::optional<Emitter> emitterSpectrum = loadEmitter(*emitterNode, schema);
+        std::optional<Emitter> emitter = loadEmitter(*emitterNode, schema);
         if (!emitterNode) {
             return std::nullopt;
         }
 
-        spectrum = emitterSpectrum->radiance;
+        surface = *emitter;
     }
 
     std::optional<ShapeType> shape = functor(shapeNode, schema);
@@ -408,7 +413,7 @@ std::optional<Shape<ShapeType>> loadTypedShape(
 
     return Shape<ShapeType>{
         .shape = std::move(*shape),
-        .spectrum = spectrum,
+        .surface = surface,
         .transform = shapeToWorld,
     };
 }

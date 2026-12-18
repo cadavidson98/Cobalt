@@ -9,9 +9,9 @@
 #include <libxml2/libxml/xpath.h>
 
 #include <cassert>
+#include <cstring>
 #include <memory>
 #include <optional>
-#include <cstring>
 #include <type_traits>
 
 namespace xml2 {
@@ -49,7 +49,7 @@ struct xmlNodeDeleter {
 template<typename T, class Deleter = xmlDeleter>
 struct xmlResource {
 public:
-    xmlResource(T *raw): _value{raw} {
+    xmlResource(T *raw): _value{ raw } {
     }
 
     ~xmlResource() {
@@ -90,7 +90,6 @@ private:
     Deleter _deleter;
 };
 
-
 template<typename T>
 using xmlWeak = xmlResource<T, xmlWeakDeleter>;
 
@@ -100,10 +99,10 @@ using TextReader = xmlResource<xmlTextReader, xmlTextReaderDeleter>;
 
 class xmlString {
 public:
-    xmlString(const char *string): _string{xmlCharStrdup(string)} {
+    xmlString(const char *string): _string{ xmlCharStrdup(string) } {
     }
 
-    xmlString(xmlChar *string): _string{string} {
+    xmlString(xmlChar *string): _string{ string } {
     }
 
     explicit operator bool() const {
@@ -133,10 +132,10 @@ private:
 
 class xmlString_view {
 public:
-    xmlString_view(const xmlChar *string): _stringView{string} {
+    xmlString_view(const xmlChar *string): _stringView{ string } {
     }
 
-    xmlString_view(const xmlString &string): _stringView{string._string.get()} {
+    xmlString_view(const xmlString &string): _stringView{ string._string.get() } {
     }
 
     friend bool operator==(const xmlString_view &lhs, const xmlString_view &rhs);
@@ -174,53 +173,51 @@ inline bool operator!=(const xmlString_view &lhs, const xmlString_view &rhs) {
 namespace xpath {
 
 class Node {
-    public:
+public:
     Node(xmlNodePtr node, xmlXPathContextPtr context);
     Node(xmlNodeSetPtr node, xmlXPathContextPtr context);
-        
+
     xmlWeak<xmlNode> children() const;
     xmlString property(xmlString_view propertyName) const;
-        
+
     template<typename T>
     std::unique_ptr<T> eval(xmlString_view xpath) const;
-        
-    private:
 
+private:
     xmlResource<xmlNodeSet, xmlNodeDeleter> _node;
     xmlWeak<xmlXPathContext> _context;
 };
 
-template <typename T>
+template<typename T>
 struct xpath_traits {
     static constexpr xmlXPathObjectType value = XPATH_UNDEFINED;
 };
 
-template <>
+template<>
 struct xpath_traits<float> {
     static constexpr xmlXPathObjectType value = XPATH_NUMBER;
 };
 
-template <>
+template<>
 struct xpath_traits<bool> {
     static constexpr xmlXPathObjectType value = XPATH_BOOLEAN;
 };
 
-template <>
+template<>
 struct xpath_traits<xmlString> {
     static constexpr xmlXPathObjectType value = XPATH_STRING;
 };
 
-template <>
+template<>
 struct xpath_traits<Node> {
     static constexpr xmlXPathObjectType value = XPATH_NODESET;
 };
 
-inline Node::Node(xmlNodePtr node, xmlXPathContextPtr context) : _node{nullptr}, _context{context} {
+inline Node::Node(xmlNodePtr node, xmlXPathContextPtr context): _node{ nullptr }, _context{ context } {
     _node.reset(xmlXPathNodeSetCreate(node));
 }
 
-inline Node::Node(xmlNodeSetPtr node, xmlXPathContextPtr context)
-    : _node{node}, _context{context} {
+inline Node::Node(xmlNodeSetPtr node, xmlXPathContextPtr context): _node{ node }, _context{ context } {
 }
 
 inline xmlWeak<xmlNode> Node::children() const {
@@ -294,7 +291,7 @@ bool xmlHoldsAlternative(xmlXPathObjectPtr xPathObject) {
     return false;
 }
 
-}  // namespace xpath
+} // namespace xpath
 
 } // namespace xml2
 

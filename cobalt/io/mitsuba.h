@@ -1,24 +1,26 @@
 #ifndef COBALT_IO_MITSUBA_H
 #define COBALT_IO_MITSUBA_H
 
+#include "math/mat4.h"
 #include "math/math_types.h"
 
 #include <memory>
 #include <string>
 #include <string_view>
+#include <variant>
 
 namespace cobalt::io::mitsuba {
-
-struct BlackBody {
-    float minWavelength;
-    float maxWavelength;
-    float temperature;
-};
 
 struct RGB {
     float r;
     float g;
     float b;
+};
+
+struct BlackBody {
+    float minWavelength;
+    float maxWavelength;
+    float temperature;
 };
 
 class Spectrum {
@@ -29,16 +31,13 @@ public:
         kBlackBody,
     };
 
-    Spectrum()
-      : _type{Type::kNone} {
+    Spectrum(): _type{ Type::kNone } {
     }
 
-    Spectrum(BlackBody &&blackbody)
-      : blackbody{blackbody}, _type{Type::kBlackBody} {
+    Spectrum(BlackBody &&blackbody): blackbody{ blackbody }, _type{ Type::kBlackBody } {
     }
 
-    Spectrum(RGB &&rgb)
-      : rgb{rgb}, _type{Type::kRGB} {
+    Spectrum(RGB &&rgb): rgb{ rgb }, _type{ Type::kRGB } {
     }
 
     operator Type() const {
@@ -69,17 +68,26 @@ struct Camera {
     // TODO: film size?
 };
 
+struct ReferenceID {
+    std::string_view identifier;
+};
+
 struct Emitter {
     Spectrum radiance;
     Texture emissionMap = {};
+    std::string_view identifier = {};
+};
+
+struct BSDF {
+    Spectrum spectrum;
+    std::string_view identifier = {};
 };
 
 template<typename ShapeType>
 struct Shape {
     ShapeType shape;
-    // todo: this isn't correct: needs to be a 'formal' BSDF and 'formal' emitter
-    Spectrum spectrum;
-    mat4f transform = {};
+    std::variant<ReferenceID, BSDF, Emitter> surface;
+    mat4f transform = mat4f{ 1.f };
 };
 
 struct Sphere {

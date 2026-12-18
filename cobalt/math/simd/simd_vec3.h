@@ -77,17 +77,17 @@ struct vec3f {
 
     friend vec3f operator*(vec3f a, float b) {
         __m128 scalar = _mm_set1_ps(b);
-        return {_mm_mul_ps(a.xyz, scalar)};
+        return { _mm_mul_ps(a.xyz, scalar) };
     }
 
     friend vec3f operator/(vec3f a, float b) {
         __m128 scalar = _mm_set1_ps(b);
-        return {_mm_div_ps(a.xyz, scalar)};
+        return { _mm_div_ps(a.xyz, scalar) };
     }
 
     friend vec3f operator*(float a, vec3f b) {
         __m128 scalar = _mm_set1_ps(a);
-        return {_mm_mul_ps(b.xyz, scalar)};
+        return { _mm_mul_ps(b.xyz, scalar) };
     }
 
     friend bool operator==(const vec3f &a, const vec3f &b) {
@@ -123,7 +123,7 @@ inline vec3f cross(const vec3f &lhs, const vec3f &rhs) {
     const __m128 shuffleRhs = _mm_shuffle_ps(rhs.xyz, rhs.xyz, _MM_SHUFFLE(3, 0, 2, 1));
     const __m128 crossProduct = _mm_sub_ps(_mm_mul_ps(lhs.xyz, shuffleRhs), _mm_mul_ps(shuffleLhs, rhs.xyz));
     const __m128 deShuffleCross = _mm_shuffle_ps(crossProduct, crossProduct, _MM_SHUFFLE(3, 0, 2, 1));
-    return {deShuffleCross};
+    return { deShuffleCross };
 };
 
 inline vec3f lerp(const vec3f &lhs, const vec3f &rhs, const float value) {
@@ -131,23 +131,23 @@ inline vec3f lerp(const vec3f &lhs, const vec3f &rhs, const float value) {
 }
 
 inline vec3f min(const vec3f &lhs, const vec3f &rhs) {
-    return {_mm_min_ps(lhs.xyz, rhs.xyz)};
+    return { _mm_min_ps(lhs.xyz, rhs.xyz) };
 }
 
 inline vec3f max(const vec3f &lhs, const vec3f &rhs) {
-    return {_mm_max_ps(lhs.xyz, rhs.xyz)};
+    return { _mm_max_ps(lhs.xyz, rhs.xyz) };
 }
 
 inline vec3f maskNaN(const vec3f &lhs, const float value) {
-    const __m128 values = {value, value, value, value};
+    const __m128 values = { value, value, value, value };
     const __m128 mask = _mm_cmp_ps(lhs.xyz, lhs.xyz, _CMP_ORD_Q);
-    return {_mm_blendv_ps(values, lhs.xyz, mask)};
+    return { _mm_blendv_ps(values, lhs.xyz, mask) };
 }
 
 inline float reduceMin(const vec3f &lhs) {
     // mask out NaN -> replace with +inf
     static constexpr float kMaxFloat = std::numeric_limits<float>::max();
-    static const __m128 kMaxInf = {kMaxFloat, kMaxFloat, kMaxFloat, kMaxFloat};
+    static const __m128 kMaxInf = { kMaxFloat, kMaxFloat, kMaxFloat, kMaxFloat };
     __m128 maskNAN = _mm_cmp_ps(lhs.xyz, kMaxInf, _CMP_LT_OQ);
     __m128 values = _mm_blendv_ps(kMaxInf, lhs.xyz, maskNAN);
     __m128 shuffleLeft = _mm_shuffle_ps(values, values, _MM_SHUFFLE(2, 1, 0, 0));
@@ -160,7 +160,7 @@ inline float reduceMin(const vec3f &lhs) {
 inline float reduceMax(const vec3f &lhs) {
     // mask out NaN -> replace with -inf
     static constexpr float kMinFloat = std::numeric_limits<float>::lowest();
-    static const __m128 kMinusInf = {kMinFloat, kMinFloat, kMinFloat, kMinFloat};
+    static const __m128 kMinusInf = { kMinFloat, kMinFloat, kMinFloat, kMinFloat };
     __m128 maskNAN = _mm_cmp_ps(lhs.xyz, kMinusInf, _CMP_GT_OQ);
     __m128 values = _mm_blendv_ps(kMinusInf, lhs.xyz, maskNAN);
     __m128 shuffleLeft = _mm_shuffle_ps(values, values, _MM_SHUFFLE(2, 1, 0, 0));
@@ -171,15 +171,15 @@ inline float reduceMax(const vec3f &lhs) {
 }
 
 inline vec3f abs(const vec3f &lhs) {
-    static const __m128 kMinusZero = {-1.f, -1.f, -1.f, -1.f};
-    return {_mm_andnot_ps(kMinusZero, lhs.xyz)};
+    static const __m128 kMinusZero = { -1.f, -1.f, -1.f, -1.f };
+    return { _mm_andnot_ps(kMinusZero, lhs.xyz) };
 }
 
 inline vec3f shuffle(const vec3f lhs, size_t idx1, size_t idx2, size_t idx3) {
     float array[4];
     _mm_store_ps(array, lhs.xyz);
-    float array2[] = {array[idx1], array[idx2], array[idx3], array[3]};
-    return {_mm_load_ps(array2)};
+    float array2[] = { array[idx1], array[idx2], array[idx3], array[3] };
+    return { _mm_load_ps(array2) };
 }
 
 } // namespace cobalt::simd

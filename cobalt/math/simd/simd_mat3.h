@@ -10,12 +10,12 @@ struct mat3f {
 
     mat3f(float diagonal)
         : columns{
-              {diagonal,      0.f,      0.f},
-              {     0.f, diagonal,      0.f},
-              {     0.f,      0.f, diagonal}
+              { diagonal,      0.f,      0.f },
+              {      0.f, diagonal,      0.f },
+              {      0.f,      0.f, diagonal }
     } {};
 
-    mat3f(const vec3f &column1, const vec3f &column2, const vec3f &column3): columns{column1, column2, column3} {
+    mat3f(const vec3f &column1, const vec3f &column2, const vec3f &column3): columns{ column1, column2, column3 } {
     }
 
     vec3f &operator[](size_t idx) {

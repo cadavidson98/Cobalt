@@ -9,6 +9,7 @@ add_subdirectory(core)
 add_subdirectory(geometry)
 add_subdirectory(io)
 add_subdirectory(math)
+add_subdirectory(material)
 add_subdirectory(render)
 
 target_link_libraries(Cobalt PUBLIC CobaltCore CobaltColor CobaltGeometry CobaltIO CobaltMath CobaltRender)

@@ -116,11 +116,10 @@ public:
             primitives.push_back(
                 MortonPrimitive{
                     .mortonCode = encodePrimitive(boundingBox),
-                    .primitive =
-                        {
-                                    .type = PrimitiveType::kSphere,
-                                    .index = uint32_t(index),
-                                    },
+                    .primitive = {
+                        .type = PrimitiveType::kSphere,
+                        .index = uint32_t(index),
+                    },
                     .boundingBox = boundingBox,
             }
             );
@@ -132,11 +131,10 @@ public:
             primitives.push_back(
                 MortonPrimitive{
                     .mortonCode = encodePrimitive(boundingBox),
-                    .primitive =
-                        {
-                                    .type = PrimitiveType::kMesh,
-                                    .index = uint32_t(index),
-                                    },
+                    .primitive = {
+                        .type = PrimitiveType::kMesh,
+                        .index = uint32_t(index),
+                    },
                     .boundingBox = boundingBox,
             }
             );

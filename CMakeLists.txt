@@ -9,3 +9,6 @@ add_subdirectory(cobalt)
 add_subdirectory(extern)
 # add tools
 add_subdirectory(tools)
+
+# add plugins
+add_subdirectory(plugins)

@@ -67,7 +67,7 @@ bool rayTriangleIntersection(
     }
 
     hitTime = simd::dot(rayToTriangle, triangleNormal) * invDeterminant;
-    hitCoordinates = {u, v};
+    hitCoordinates = { u, v };
 
     return hitTime <= ray.maxDist;
 }
@@ -140,25 +140,25 @@ bool rayPatchIntersection(
 
     float hitTimeU = std::numeric_limits<float>::max();
 
-    vec2f localCoordinatesU = {0.f, 0.f};
+    vec2f localCoordinatesU = { 0.f, 0.f };
     const bool u1Valid = 0.f <= u1 && u1 <= 1.f;
     if (u1Valid) {
         const PatchValues patchValues = computePatchValues(u1);
         if (0.f < patchValues.time && 0.f <= patchValues.v && patchValues.v <= 1.f) {
             hitTimeU = patchValues.time;
-            localCoordinatesU = {u1, patchValues.v};
+            localCoordinatesU = { u1, patchValues.v };
         }
     }
 
     float hitTimeV = std::numeric_limits<float>::max();
 
-    vec2f localCoordinatesV = {0.f, 0.f};
+    vec2f localCoordinatesV = { 0.f, 0.f };
     const bool u2Valid = 0.f <= u2 && u2 <= 1.f;
     if (u2Valid) {
         const PatchValues patchValues = computePatchValues(u2);
         if (0.f < patchValues.time && 0.f <= patchValues.v && patchValues.v <= 1.f) {
             hitTimeV = patchValues.time;
-            localCoordinatesV = {u2, patchValues.v};
+            localCoordinatesV = { u2, patchValues.v };
         }
     }
 

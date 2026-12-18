@@ -1,20 +1,21 @@
-#include <cstddef>
-#include <cstdlib>
+#include "OSL/rendererservices.h"
 
 #include <OSL/oslcomp.h>
-#include <OSL/oslexec.h>
-#include "OSL/rendererservices.h"
 #include <OSL/oslconfig.h>
+#include <OSL/oslexec.h>
 #include <OSL/shaderglobals.h>
 
-#include <string>
+#include <cstddef>
+#include <cstdlib>
 #include <filesystem>
-#include <iostream>
 #include <iomanip>
+#include <iostream>
+#include <string>
 
 class Renderer : public OSL::RendererServices {
 public:
-virtual ~Renderer() {};
+    virtual ~Renderer() {};
+
 private:
 };
 
@@ -52,15 +53,7 @@ int main(int argc, char **argv) {
     OSL::PerThreadInfo *singletonThreadInfo = shadingSystem.create_thread_info();
     OSL::ShadingContext *context = shadingSystem.get_context(singletonThreadInfo, NULL);
     OSL::ShaderGlobals shaderGlobals;
-    const bool executed = shadingSystem.execute(
-        *context, 
-        *shaderGroup, 
-        0, 
-        0, 
-        shaderGlobals, 
-        nullptr, 
-        nullptr
-    );
+    const bool executed = shadingSystem.execute(*context, *shaderGroup, 0, 0, shaderGlobals, nullptr, nullptr);
 
     std::cout << "osl run: " << std::boolalpha << executed << std::endl;
 

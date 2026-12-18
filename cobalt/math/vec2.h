@@ -58,22 +58,22 @@ struct vec2 {
 
 template<typename T>
 constexpr vec2<T> operator+(vec2<T> lhs, vec2<T> rhs) {
-    return vec2<T>{.x = lhs.x + rhs.x, .y = lhs.y + rhs.y};
+    return vec2<T>{ .x = lhs.x + rhs.x, .y = lhs.y + rhs.y };
 }
 
 template<typename T>
 constexpr vec2<T> operator-(vec2<T> lhs, vec2<T> rhs) {
-    return vec2<T>{.x = lhs.x - rhs.x, .y = lhs.y - rhs.y};
+    return vec2<T>{ .x = lhs.x - rhs.x, .y = lhs.y - rhs.y };
 }
 
 template<typename T>
 constexpr vec2<T> operator*(vec2<T> lhs, vec2<T> rhs) {
-    return vec2<T>{lhs.x * rhs.x, lhs.y * rhs.y};
+    return vec2<T>{ lhs.x * rhs.x, lhs.y * rhs.y };
 }
 
 template<typename T>
 constexpr vec2<T> operator/(vec2<T> lhs, vec2<T> rhs) {
-    return vec2<T>{.x = lhs.x / rhs.x, .y = lhs.y / rhs.y};
+    return vec2<T>{ .x = lhs.x / rhs.x, .y = lhs.y / rhs.y };
 }
 
 template<typename T>
@@ -83,12 +83,12 @@ constexpr bool operator==(vec2<T> lhs, vec2<T> rhs) {
 
 template<typename T>
 constexpr vec2<T> operator/(vec2<T> lhs, T rhs) {
-    return vec2<T>{.x = lhs.x / rhs, .y = lhs.y / rhs};
+    return vec2<T>{ .x = lhs.x / rhs, .y = lhs.y / rhs };
 }
 
 template<typename T>
 constexpr vec2<T> operator*(vec2<T> lhs, T rhs) {
-    return vec2<T>{.x = lhs.x * rhs, .y = lhs.y * rhs};
+    return vec2<T>{ .x = lhs.x * rhs, .y = lhs.y * rhs };
 }
 
 template<typename T>

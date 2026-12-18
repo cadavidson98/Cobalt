@@ -74,17 +74,17 @@ struct vec4f {
 
     friend vec4f operator*(vec4f lhs, float rhs) {
         const __m128 scalar = _mm_set1_ps(rhs);
-        return {_mm_mul_ps(lhs.xyzw, scalar)};
+        return { _mm_mul_ps(lhs.xyzw, scalar) };
     }
 
     friend vec4f operator/(vec4f lhs, float rhs) {
         const __m128 scalar = _mm_set1_ps(rhs);
-        return {_mm_div_ps(lhs.xyzw, scalar)};
+        return { _mm_div_ps(lhs.xyzw, scalar) };
     }
 
     friend vec4f operator*(float lhs, vec4f rhs) {
         const __m128 scalar = _mm_set1_ps(lhs);
-        return {_mm_mul_ps(rhs.xyzw, scalar)};
+        return { _mm_mul_ps(rhs.xyzw, scalar) };
     }
 
     friend bool operator==(const vec4f &a, const vec4f &b) {
@@ -126,11 +126,11 @@ struct vec4f {
 };
 
 inline vec4f min(const vec4f &lhs, const vec4f &rhs) {
-    return {_mm_min_ps(lhs.xyzw, rhs.xyzw)};
+    return { _mm_min_ps(lhs.xyzw, rhs.xyzw) };
 }
 
 inline vec4f max(const vec4f &lhs, const vec4f &rhs) {
-    return {_mm_max_ps(lhs.xyzw, rhs.xyzw)};
+    return { _mm_max_ps(lhs.xyzw, rhs.xyzw) };
 }
 
 inline float reduceMin(const vec4f &lhs) {

@@ -37,7 +37,7 @@ namespace {
 
 } // anonymous namespace
 
-Texture::Texture(std::shared_ptr<color::PixelBuffer> pixelBuffer): _pixelBuffer{pixelBuffer} {
+Texture::Texture(std::shared_ptr<color::PixelBuffer> pixelBuffer): _pixelBuffer{ pixelBuffer } {
 
     // todo: needs to support other types
     _rgbToSpecLUT = rgb2spec_load(RGB2SPEC_COLOR_SRGB);
@@ -93,10 +93,12 @@ color::PolynomialSpectrum Texture::sample(vec2f coordinates) {
                 .y = float(y),
             };
 
-            const color::rgb::Value pixel = _pixelBuffer->at({
-                .x = x,
-                .y = y,
-            });
+            const color::rgb::Value pixel = _pixelBuffer->at(
+                {
+                    .x = x,
+                    .y = y,
+                }
+            );
 
             const vec3f pixelValue = {
                 .x = pixel.r,
@@ -108,7 +110,7 @@ color::PolynomialSpectrum Texture::sample(vec2f coordinates) {
         }
     }
 
-    std::array<float, 3> rgb = {rgbValue.x, rgbValue.y, rgbValue.z};
+    std::array<float, 3> rgb = { rgbValue.x, rgbValue.y, rgbValue.z };
 
     color::PolynomialSpectrum spectrum;
 

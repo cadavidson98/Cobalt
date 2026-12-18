@@ -10,23 +10,23 @@ struct mat4f {
 
     constexpr mat4f(float diagonal = 1.f)
         : columns{
-              {diagonal,      0.f,      0.f,      0.f},
-              {     0.f, diagonal,      0.f,      0.f},
-              {     0.f,      0.f, diagonal,      0.f},
-              {     0.f,      0.f,      0.f, diagonal}
+              { diagonal,      0.f,      0.f,      0.f },
+              {      0.f, diagonal,      0.f,      0.f },
+              {      0.f,      0.f, diagonal,      0.f },
+              {      0.f,      0.f,      0.f, diagonal }
     } {};
 
     constexpr mat4f(const vec4f &diagonal)
         : columns{
-              {diagonal.x,        0.f,        0.f,        0.f},
-              {       0.f, diagonal.y,        0.f,        0.f},
-              {       0.f,        0.f, diagonal.z,        0.f},
-              {       0.f,        0.f,        0.f, diagonal.w}
+              { diagonal.x,        0.f,        0.f,        0.f },
+              {        0.f, diagonal.y,        0.f,        0.f },
+              {        0.f,        0.f, diagonal.z,        0.f },
+              {        0.f,        0.f,        0.f, diagonal.w }
     } {
     }
 
     constexpr mat4f(const vec4f &column1, const vec4f &column2, const vec4f &column3, const vec4f &column4)
-        : columns{column1, column2, column3, column4} {
+        : columns{ column1, column2, column3, column4 } {
     }
 
     constexpr vec4f &operator[](size_t idx) {

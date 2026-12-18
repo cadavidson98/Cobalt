@@ -226,12 +226,14 @@ bool read(const std::filesystem::path filePath, FileReaderDelegate &delegate) {
             .y = uint32_t(height),
         };
 
-        const bool processedMetadata = delegate.readMetadata({
-            .size = textureSize,
-            .channelCount = channelCount,
-            .channels = channels,
-            .colorspace = colorspace,
-        });
+        const bool processedMetadata = delegate.readMetadata(
+            {
+                .size = textureSize,
+                .channelCount = channelCount,
+                .channels = channels,
+                .colorspace = colorspace,
+            }
+        );
 
         if (!processedMetadata) {
             return false;

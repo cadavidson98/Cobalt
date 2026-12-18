@@ -2,14 +2,14 @@
 #define COBALT_RENDER_BLACKBODY_SPECTRUM_H
 
 #include "core/size_types.h"
+
 #include <cmath>
 
 namespace cobalt::color {
 
 class BlackBodySpectrum {
 public:
-    BlackBodySpectrum(float temperature)
-      : _temperatureKelvin{temperature} {
+    BlackBodySpectrum(float temperature): _temperatureKelvin{ temperature } {
         _normalization = _plancsLaw(_temperatureKelvin, kWeinConstant / double(_temperatureKelvin));
     }
 
@@ -28,10 +28,10 @@ private:
 
     static float _plancsLaw(float temperatureKelvin, float wavelengthMeters) {
         static constexpr float kNumerator = 2.f * kPlancConstant * kLightSpeed * kLightSpeed;
-       
-        const float scale =
-            (kPlancConstant * kLightSpeed) / (kBoltzmannConstant * wavelengthMeters * temperatureKelvin);
-        
+
+        const float scale = (kPlancConstant * kLightSpeed) /
+                            (kBoltzmannConstant * wavelengthMeters * temperatureKelvin);
+
         const float demoninator = std::powf(wavelengthMeters, 5.f) * std::expm1(scale);
         return kNumerator / demoninator;
     }
@@ -40,6 +40,6 @@ private:
     float _normalization;
 };
 
-}  // cobalt::color
+} // namespace cobalt::color
 
-#endif  // COBALT_RENDER_BLACKBODY_SPECTRUM_H
+#endif // COBALT_RENDER_BLACKBODY_SPECTRUM_H

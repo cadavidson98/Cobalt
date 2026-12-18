@@ -59,7 +59,7 @@ TEST(CobaltColor, TestBlackbodySpectrum) {
         static constexpr float kExpectedMin = 0.0124952f;
         const float computedMin = blackbody[kSpectrumMinWavelength];
         EXPECT_NEAR(computedMin, kExpectedMin, 1e-5f);
-        
+
         static constexpr float kExpectedMax = 0.8391188f;
         const float computedMax = blackbody[kSpectrumMaxWavelength];
         EXPECT_NEAR(computedMax, kExpectedMax, 1e-5f);
@@ -203,9 +203,9 @@ TEST(CobaltColor, TestConvertXYZMonteCarlo) {
 TEST(CobaltColor, TestConvertXYZToRGB) {
     {
         static constexpr mat3f kXYZToRGB = {
-            {.x = +3.24096994f, .y = -0.96924364f, .z = +0.05563008f},
-            {.x = -1.53738318f,  .y = +1.8759675f, .z = -0.20397696f},
-            {.x = -0.49861076f, .y = +0.04155506f, .z = +1.05697151f},
+            { .x = +3.24096994f, .y = -0.96924364f, .z = +0.05563008f },
+            { .x = -1.53738318f,  .y = +1.8759675f, .z = -0.20397696f },
+            { .x = -0.49861076f, .y = +0.04155506f, .z = +1.05697151f },
         };
 
         constexpr mat3f xyzToRGB = rgb::convertFromXYZ(color::rgb::Colorspace::kSRGB);
@@ -214,9 +214,9 @@ TEST(CobaltColor, TestConvertXYZToRGB) {
     }
     {
         static constexpr mat3f kXYZToRGB = {
-            {.x = +2.72539403f, .y = -0.79516803f, .z = +0.04124189f},
-            {.x = -1.01800301f, .y = +1.68973205f, .z = -0.08763902f},
-            {.x = -0.44016320f, .y = +0.02264719f, .z = +1.10092938f}
+            { .x = +2.72539403f, .y = -0.79516803f, .z = +0.04124189f },
+            { .x = -1.01800301f, .y = +1.68973205f, .z = -0.08763902f },
+            { .x = -0.44016320f, .y = +0.02264719f, .z = +1.10092938f }
         };
 
         constexpr mat3f xyzToRGB = rgb::convertFromXYZ(color::rgb::Colorspace::kDCIP3);
@@ -258,10 +258,12 @@ TEST(CobaltColor, TestPixelBuffer) {
         EXPECT_FALSE(pixelBuffer);
     }
 
-    std::shared_ptr<PixelBuffer> pixelBuffer = PixelBuffer::create({
-        .colorspace = kExpectedColorspace,
-        .size = kExpectedSize,
-    });
+    std::shared_ptr<PixelBuffer> pixelBuffer = PixelBuffer::create(
+        {
+            .colorspace = kExpectedColorspace,
+            .size = kExpectedSize,
+        }
+    );
 
     ASSERT_TRUE(pixelBuffer);
 
@@ -293,10 +295,12 @@ TEST(CobaltColor, TestPixelBuffer) {
                 EXPECT_EQ(row[idx].g, expectedValue);
                 EXPECT_EQ(row[idx].b, expectedValue);
 
-                const rgb::Value &pixel = pixelBuffer->at({
-                    .x = uint32_t(idx),
-                    .y = uint32_t(rowIdx),
-                });
+                const rgb::Value &pixel = pixelBuffer->at(
+                    {
+                        .x = uint32_t(idx),
+                        .y = uint32_t(rowIdx),
+                    }
+                );
 
                 EXPECT_EQ(pixel.r, expectedValue);
                 EXPECT_EQ(pixel.g, expectedValue);

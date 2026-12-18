@@ -24,21 +24,21 @@ struct mat3f {
 
     explicit constexpr mat3f(float diagonal = 1.f)
         : columns{
-              {.x = diagonal,      .y = 0.f,      .z = 0.f},
-              {     .x = 0.f, .y = diagonal,      .z = 0.f},
-              {     .x = 0.f,      .y = 0.f, .z = diagonal}
+              { .x = diagonal,      .y = 0.f,      .z = 0.f },
+              {      .x = 0.f, .y = diagonal,      .z = 0.f },
+              {      .x = 0.f,      .y = 0.f, .z = diagonal }
     } {};
 
     explicit constexpr mat3f(const vec3f &diagonal)
         : columns{
-              {.x = diagonal.x,        .y = 0.f,        .z = 0.f},
-              {       .x = 0.f, .y = diagonal.y,        .z = 0.f},
-              {       .x = 0.f,        .y = 0.f, .z = diagonal.z}
+              { .x = diagonal.x,        .y = 0.f,        .z = 0.f },
+              {        .x = 0.f, .y = diagonal.y,        .z = 0.f },
+              {        .x = 0.f,        .y = 0.f, .z = diagonal.z }
     } {
     }
 
     constexpr mat3f(const vec3f &column1, const vec3f &column2, const vec3f &column3)
-        : columns{column1, column2, column3} {
+        : columns{ column1, column2, column3 } {
     }
 
     constexpr vec3f &operator[](size_t idx) {

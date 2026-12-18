@@ -14,13 +14,16 @@ std::shared_ptr<color::PixelBuffer> makeCheckerboard() {
     static constexpr uint32_t kWidth = 16;
     static constexpr uint32_t kHeight = 16;
 
-    std::shared_ptr<color::PixelBuffer> checkerboard = color::PixelBuffer::create({
-        .colorspace = color::rgb::Colorspace::kSRGB,
-        .size = vec2u{
+    std::shared_ptr<color::PixelBuffer> checkerboard = color::PixelBuffer::create(
+        {
+            .colorspace = color::rgb::Colorspace::kSRGB,
+            .size =
+                vec2u{
                       .x = kWidth,
                       .y = kHeight,
                       },
-    });
+    }
+    );
 
     for (uint32_t y = 0; y < kHeight; ++y) {
         for (uint32_t x = 0; x < kWidth; ++x) {
@@ -52,14 +55,16 @@ TEST(CobaltRender, TestCamera) {
 TEST(CobaltRender, TestTexture) {
     {
         // missing pixel buffer
-        std::shared_ptr<Texture> texture = Texture::create({.pixelBuffer = nullptr});
+        std::shared_ptr<Texture> texture = Texture::create({ .pixelBuffer = nullptr });
 
         EXPECT_FALSE(texture);
     }
 
-    std::shared_ptr<Texture> texture = Texture::create({
-        .pixelBuffer = makeCheckerboard(),
-    });
+    std::shared_ptr<Texture> texture = Texture::create(
+        {
+            .pixelBuffer = makeCheckerboard(),
+        }
+    );
 
     ASSERT_TRUE(texture);
     // not sure if I should UT sample... I think it suggests I need to 'expose' more sampling behavior

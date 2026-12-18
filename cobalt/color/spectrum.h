@@ -9,6 +9,6 @@ enum class SpectrumType {
     kSampled
 };
 
-}  // namespace cobalt::color
+} // namespace cobalt::color
 
-#endif  // COBALT_COLOR_SPECTRUM_H
+#endif // COBALT_COLOR_SPECTRUM_H

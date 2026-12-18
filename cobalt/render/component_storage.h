@@ -37,21 +37,27 @@ struct Component {
 
 // I think it is trivial to reason geometry is unique (even with instancing, yes)
 // what that means is __technically__ you could 'find' the primitive that corresponds to geometry x
-// I could imagine a 'fancy' solution where you have a cache with hashes; but I don't think it will be useful in practice
-// binary search is a 'no go' too. So the only question is: why not just have the relationship be 'implicit?' (idx)
-// what about 'explicit' (pointer) (can't use ptr, tried)
-// the key is 'wavefront rendering' yes? Addresses are fine, indices are fine, everything else is not.
-// If I'm being completely honest, I want to do the most 'C' thing possible
-// I think the key thing to 'change' about your current approach is enum & index == offset into array
+// I could imagine a 'fancy' solution where you have a cache with hashes; but I don't think it will be useful in
+// practice binary search is a 'no go' too. So the only question is: why not just have the relationship be 'implicit?'
+// (idx) what about 'explicit' (pointer) (can't use ptr, tried) the key is 'wavefront rendering' yes? Addresses are
+// fine, indices are fine, everything else is not. If I'm being completely honest, I want to do the most 'C' thing
+// possible I think the key thing to 'change' about your current approach is enum & index == offset into array
 
 // some basic questions:
 // 1) single uber array? then index is just index (could be size_t 'address' or byte index) -> do you 'downcast?'
-// 2) what do you actually need FROM the data? What fields are required to access? For Geom, nothing? what about blackbodies?
-// 2.a) To be honest, I think there is some 'poor mans virtualization' here; I don't NEED anything, just compute some equation
-// 2.b) The most obvious benefit to that is it means I could just say: "compute all polynomial, sampled, then blackbodies"
-// 2.c) Which means in the memory usage becomes and array of indices per type, given that each 'primitive' knows the type -> so I do need 'TypedIndex'
+// 2) what do you actually need FROM the data? What fields are required to access? For Geom, nothing? what about
+// blackbodies? 2.a) To be honest, I think there is some 'poor mans virtualization' here; I don't NEED anything, just
+// compute some equation 2.b) The most obvious benefit to that is it means I could just say: "compute all polynomial,
+// sampled, then blackbodies" 2.c) Which means in the memory usage becomes and array of indices per type, given that
+// each 'primitive' knows the type -> so I do need 'TypedIndex'
 
-template <typename T>
+// NEW NOTES: WE LOVE THESE
+// WE AGREE - BVH WILL RETURN AN INDEX (THIS WILL 'RESOLVE' STRAIGHT TO THE 'MATERIAL' / 'UNIT O WORK' FOR HITTING AN
+// OBJ) WE AGREE - YOU SHOULD ONLY NEED A SINGLE INDEX IN UR BVH - THAT IS, THE FACE OF THE MESH OR THE BASIC SHAPE ID
+// TBD - NOT SURE WE NEED THE CONCEPT OF A 'PRIMITIVE' OR 'OBJECT' AT RENDER TIME / Y U NEED THIS SILLY THING?
+// WE AGREE - MATERIALS AT THE PRIMITIVE LEVEL FOR MESHES -> PER FACE MAKES LIFE SO EASY
+
+template<typename T>
 struct TypedIndex {
     T type;
     uint32_t idx;
@@ -59,50 +65,22 @@ struct TypedIndex {
 
 class ComponentStorage {
 public:
-    enum Tag: uint8_t {
-        kGeometry = 1,
-        kSpectrum = 2,
-    };
-
-    struct Primitive {
-        uint8_t components;
-        TypedIndex<geom::Shape> geometryIdx;
-        TypedIndex<color::SpectrumType> spectrumIdx;
-    };
-
-    Component component(const Primitive primitive, Tag tag) {
-        if ((primitive.components & tag) == 0) {
-            return;
-        }
-
-        if (tag & Tag::kGeometry) {
-
-        };
-
-        if (tag & Tag::kSpectrum) {
-
-        };
-
-        primitive.components[primitive.];
-    }
-
 private:
-
     std::vector<Component> meshIndices = {};
     std::vector<Component> sphereIndices = {};
     std::vector<color::PolynomialSpectrum> spectrums = {};
 
     Component operator()(const geom::Primitive primitive) {
         switch (primitive.type) {
-        case geom::Shape::kMesh :
+        case geom::PrimitiveType::kMesh :
             return meshIndices[primitive.index];
-        case geom::Shape::kSphere :
+        case geom::PrimitiveType::kSphere :
             return sphereIndices[primitive.index];
-        case geom::Shape::kTriangle :
+        case geom::PrimitiveType::kTriangle :
             [[fallthrough]];
-        case geom::Shape::kPatch :
+        case geom::PrimitiveType::kPatch :
             [[fallthrough]];
-        case geom::Shape::kNone :
+        case geom::PrimitiveType::kNone :
             [[fallthrough]];
         default :
             assert(false);
@@ -120,17 +98,17 @@ private:
         for (const geom::MortonPrimitive &mortonPrimitive : primitives) {
             const geom::Primitive &primitive = mortonPrimitive.primitive;
             switch (primitive.type) {
-            case geom::Shape::kMesh :
+            case geom::PrimitiveType::kMesh :
                 meshIndices[meshIdx++] = meshCopy[primitive.index];
                 break;
-            case geom::Shape::kSphere :
+            case geom::PrimitiveType::kSphere :
                 sphereIndices[sphereIdx++] = sphereCopy[primitive.index];
                 break;
-            case geom::Shape::kTriangle :
+            case geom::PrimitiveType::kTriangle :
                 [[fallthrough]];
-            case geom::Shape::kPatch :
+            case geom::PrimitiveType::kPatch :
                 [[fallthrough]];
-            case geom::Shape::kNone :
+            case geom::PrimitiveType::kNone :
                 [[fallthrough]];
             default :
                 assert(false && "Unsupported type in scene storage");
@@ -144,14 +122,18 @@ private:
         const uint32_t spectrumIdx = spectrums.size() - 1;
         switch (primitive.type) {
         case geom::kMesh :
-            meshIndices.push_back({
-                .materialIdx = spectrumIdx,
-            });
+            meshIndices.push_back(
+                {
+                    .materialIdx = spectrumIdx,
+                }
+            );
             return;
         case geom::kSphere :
-            sphereIndices.push_back({
-                .materialIdx = spectrumIdx,
-            });
+            sphereIndices.push_back(
+                {
+                    .materialIdx = spectrumIdx,
+                }
+            );
             return;
         case geom::kTriangle :
             [[fallthrough]];
